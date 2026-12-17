@@ -15,22 +15,43 @@
       background-color: #f1f5f9;
       color: #0f172a;
     }
-    .target-word {
-      text-decoration: underline;
-      text-decoration-color: #4f46e5;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 4px;
+    .blank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1rem 0.5rem;
+      margin: 0 0.15rem;
+      border-radius: 0.375rem;
+      border-bottom: 2px solid #4f46e5;
+      background-color: #eef2ff;
+      color: #4338ca;
       font-weight: 600;
-      color: #1e293b;
-    }
-    .inline-answer-input {
-      min-width: 7.5rem;
-      max-width: 11rem;
+      cursor: pointer;
       transition: all 0.15s ease;
     }
-    .inline-answer-input:focus {
-      outline: none;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    .blank-pill:hover {
+      background-color: #e0e7ff;
+    }
+    .blank-pill.answered {
+      background-color: #e0e7ff;
+      border-bottom-color: #4338ca;
+      color: #3730a3;
+    }
+    .blank-pill.correct {
+      background-color: #dcfce7;
+      border-bottom-color: #16a34a;
+      color: #15803d;
+    }
+    .blank-pill.incorrect {
+      background-color: #fee2e2;
+      border-bottom-color: #dc2626;
+      color: #b91c1c;
+    }
+    .choice-btn {
+      transition: all 0.15s ease;
+    }
+    .question-card.highlight-flash {
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.4);
     }
     .blank-slot {
       min-width: 7.5rem;
@@ -143,6 +164,9 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button id="completionDownloadHtmlBtn" type="button" class="px-5 py-2.5 text-sm font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+          <i class="fa-solid fa-file-arrow-down mr-1.5"></i>結果HTMLを保存
+        </button>
         <button id="completionReviewBtn" type="button" class="px-5 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
           <i class="fa-solid fa-magnifying-glass mr-1.5"></i>回答・解説を確認する
         </button>
@@ -187,6 +211,9 @@
             <button id="copyAllResultBtn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-800 text-white hover:bg-slate-900 transition">
               <i class="fa-regular fa-copy mr-1"></i>全結果をコピー
             </button>
+            <button id="downloadAllHtmlBtn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition">
+              <i class="fa-solid fa-file-code mr-1"></i>HTML保存
+            </button>
             <button id="downloadAllCsvBtn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition">
               <i class="fa-solid fa-download mr-1"></i>CSV出力
             </button>
@@ -229,7 +256,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 1: Question 1 (漢字・読みがなテスト) -->
+    <!-- SECTION 1: Question 1 (漢字・読みがな 選択式テスト) -->
     <!-- ===================================================================== -->
     <section id="sec-q1" class="scroll-mt-28 space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
@@ -238,7 +265,7 @@
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
               <span>第1問</span>
               <span class="text-indigo-300">•</span>
-              <span>全19問</span>
+              <span>全19問・4択式</span>
             </div>
             <h2 class="text-xl font-bold text-slate-900 tracking-tight">漢字・読みがなテスト</h2>
             <p class="text-sm text-slate-600 mt-1">
@@ -252,23 +279,37 @@
           </div>
         </div>
 
-        <!-- Q1 Controls & View Switcher -->
         <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div class="text-xs sm:text-sm font-medium text-slate-600">
-            文章内の下線部に対応する漢字または読みがなを入力してください。
+            問題文の下線部をクリックすると該当設問へ移動できます。各設問で正しい選択肢（4択）を選んでください。
           </div>
-
+          <div id="q1FilterControls" class="hidden flex flex-wrap gap-2">
+            <button id="q1FilterAllBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">
+              すべて表示 (19)
+            </button>
+            <button id="q1FilterWrongBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+              不正解のみ (<span id="q1WrongCount">0</span>)
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Q1 Passage View -->
-      <div id="q1PassageView" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
-        <div id="q1PassageContainer" class="space-y-6 text-[15px] sm:text-base leading-[2.35] text-slate-800"></div>
-        <p class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500">
-          ※ 読みがなはひらがな（カタカナも可）で入力してください。Enterキーで次の空欄へ移動できます。
-        </p>
+      <!-- Q1 Passage Context Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">問題文（クリックで該当設問へ移動）</h3>
+            <p class="text-xs text-slate-500">以下の文章の下線部分の、漢字には読みがなを、ひらがなは漢字に直しなさい。</p>
+          </div>
+          <button id="q1TogglePassageBtn" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 shrink-0">
+            折りたたむ
+          </button>
+        </div>
+        <div id="q1PassageBody" class="p-5 sm:p-6 text-sm sm:text-base leading-loose text-slate-800 space-y-3"></div>
       </div>
 
+      <!-- Q1 Questions Container (4-Choice Cards) -->
+      <div id="q1QuestionsContainer" class="space-y-4"></div>
     </section>
 
     <!-- ===================================================================== -->
@@ -539,184 +580,448 @@
     }
 
     // =========================================================================
-    // DATA & LOGIC FOR QUESTION 1 (漢字・読みがなテスト: 19問)
+    // DATA & LOGIC FOR QUESTION 1 (漢字・読みがな 選択式テスト: 19問)
     // =========================================================================
     const Q1_QUESTIONS = [
-      { id: 1, prompt: "ぎょうかいじょうほう", type: "kanji", answers: ["業界情報"], context: "<ぎょうかいじょうほう>", note: "業界（ぎょうかい）＋情報（じょうほう）" },
-      { id: 2, prompt: "ほじょ", type: "kanji", answers: ["補助"], context: "栄養ほじょ食品", note: "足りない分を補い助けること" },
-      { id: 3, prompt: "活況", type: "reading", answers: ["かっきょう"], context: "市場は活況", note: "市場や商売などが活気にあふれている様子" },
-      { id: 4, prompt: "こうれいかしゃかい", type: "kanji", answers: ["高齢化社会"], context: "本格的なこうれいかしゃかいが到来し", note: "総人口に占める65歳以上の割合が高まる社会" },
-      { id: 5, prompt: "到来", type: "reading", answers: ["とうらい"], context: "本格的な高齢化社会が到来し", note: "その時期や機会がやって来ること" },
-      { id: 6, prompt: "しこう", type: "kanji", answers: ["志向", "指向"], context: "消費者の健康しこうが高まるにつれて", note: "健康志向（健康を重んじる傾向）。「指向」も可。" },
-      { id: 7, prompt: "遂げて", type: "reading", answers: ["とげて"], context: "順調な成長を遂げている", note: "物事を最後までやりとおす（遂げる）" },
-      { id: 8, prompt: "きぼ", type: "kanji", answers: ["規模"], context: "健康食品全体の市場きぼ", note: "事業や市場の大きさ" },
-      { id: 9, prompt: "ぞう", type: "kanji", answers: ["増"], context: "5年間で42％ぞう", note: "数値や割合が増えること" },
-      { id: 10, prompt: "きゅうせいちょう", type: "kanji", answers: ["急成長"], context: "42％増のきゅうせいちょうである", note: "急激に成長すること" },
-      { id: 11, prompt: "こじん", type: "kanji", answers: ["個人"], context: "◎こじんのニーズに応えた", note: "一人ひとりの人間" },
-      { id: 12, prompt: "応えた", type: "reading", answers: ["こたえた"], context: "個人のニーズに応えたサプリメント", note: "要望や期待に添うようにする（応える）" },
-      { id: 13, prompt: "はんばい", type: "kanji", answers: ["販売"], context: "サプリメントをはんばい", note: "商品を売ること" },
-      { id: 14, prompt: "こきゃく", type: "kanji", answers: ["顧客"], context: "Mクリニックはこきゃくの体調に合った", note: "商品やサービスを利用する客" },
-      { id: 15, prompt: "つうしん", type: "kanji", answers: ["通信"], context: "つうしんはんばいするサービスを始めた", note: "通信販売（通販）" },
-      { id: 16, prompt: "にんち", type: "kanji", answers: ["認知"], context: "◎にんち度の低いサプリメント専門店", note: "世間に広く知られている度合い（認知度）" },
-      { id: 17, prompt: "こきゃくかくほ", type: "kanji", answers: ["顧客確保"], context: "こきゃくかくほのために", note: "顧客（こきゃく）＋確保（かくほ）" },
-      { id: 18, prompt: "好立地", type: "reading", answers: ["こうりっち"], context: "好立地が必要で", note: "店舗などを構えるのに条件の良い場所" },
-      { id: 19, prompt: "かいたく", type: "kanji", answers: ["開拓"], context: "自社だけでは物件かいたくが困難", note: "新しい分野・市場・物件などを切り開くこと" }
-    ];
-
-    const Q1_PASSAGE_PARAGRAPHS = [
-      { type: "heading", segments: [{ text: "<" }, { qId: 1 }, { text: ">" }] },
       {
-        type: "body",
-        segments: [
-          { text: "◎栄養" }, { qId: 2 }, { text: "食品の市場は" }, { qId: 3 }, { text: "・・・本格的な" },
-          { qId: 4 }, { text: "が" }, { qId: 5 }, { text: "し、消費者の健康" }, { qId: 6 },
-          { text: "が高まるにつれて、健康食品市場は順調な成長を" }, { qId: 7 }, { text: "いる。" }
-        ]
+        id: 1,
+        section: "見出し",
+        type: "kanji",
+        prompt: "ぎょうかいじょうほう",
+        context: "<ぎょうかいじょうほう>",
+        choices: ["業界情報", "業会情報", "業界情法", "業開情報"],
+        answer: 0,
+        explanation: "「業界情報（ぎょうかいじょうほう）」は、特定の産業や業界に関するニュース・動向を指します。"
       },
       {
-        type: "body",
-        segments: [
-          { text: "健康食品全体の市場" }, { qId: 8 }, { text: "は、２０００〜２００５年までの５年間で４２％" },
-          { qId: 9 }, { text: "の" }, { qId: 10 }, { text: "である。" }
-        ]
+        id: 2,
+        section: "第1段落",
+        type: "kanji",
+        prompt: "ほじょ",
+        context: "栄養ほじょ食品",
+        choices: ["補助", "保助", "補除", "補女"],
+        answer: 0,
+        explanation: "「栄養補助食品（えいようほじょしょくひん）」の「補助」は、足りない部分を補い助けることを意味します。"
       },
       {
-        type: "body",
-        segments: [
-          { text: "◎" }, { qId: 11 }, { text: "のニーズに" }, { qId: 12 }, { text: "サプリメントを" },
-          { qId: 13 }, { text: "・・・Ｍクリニックは" }, { qId: 14 }, { text: "の体調に合ったサプリメントを" },
-          { qId: 15 }, { text: "はんばいするサービスを始めた。" }
-        ]
+        id: 3,
+        section: "第1段落",
+        type: "reading",
+        prompt: "活況",
+        context: "市場は活況・・・",
+        choices: ["かっきょう", "かつきょう", "かっこう", "かつこう"],
+        answer: 0,
+        explanation: "「活況（かっきょう）」は、市場や景気などに活気があり盛んな様子を表します。"
       },
       {
-        type: "body",
-        segments: [
-          { text: "◎" }, { qId: 16 }, { text: "度の低いサプリメント専門店は、" }, { qId: 17 },
-          { text: "のために、" }, { qId: 18 }, { text: "が必要で、自社だけでは物件" }, { qId: 19 },
-          { text: "が困難と判断した。" }
-        ]
+        id: 4,
+        section: "第1段落",
+        type: "kanji",
+        prompt: "こうれいかしゃかい",
+        context: "本格的なこうれいかしゃかいが到来し",
+        choices: ["高齢化社会", "高令化社会", "高麗化社会", "好齢化社会"],
+        answer: 0,
+        explanation: "「高齢化社会（こうれいかしゃかい）」の「齢」は年齢の「齢」を用います。"
+      },
+      {
+        id: 5,
+        section: "第1段落",
+        type: "reading",
+        prompt: "到来",
+        context: "本格的な高齢化社会が到来し",
+        choices: ["とうらい", "どうらい", "とらい", "いたらい"],
+        answer: 0,
+        explanation: "「到来（とうらい）」は、その時期や場面がやって来ることを意味します。"
+      },
+      {
+        id: 6,
+        section: "第1段落",
+        type: "kanji",
+        prompt: "しこう",
+        context: "消費者の健康しこうが高まるにつれて",
+        choices: ["志向", "思考", "試行", "施行"],
+        answer: 0,
+        explanation: "「健康志向（けんこうしこう）」のように、ある方向へ気持ちが向かう場合は「志向」と書きます。"
+      },
+      {
+        id: 7,
+        section: "第1段落",
+        type: "reading",
+        prompt: "遂げて",
+        context: "順調な成長を遂げている。",
+        choices: ["とげて", "つげて", "すげて", "なげて"],
+        answer: 0,
+        explanation: "「遂げて（とげて）」は、「成し遂げる」「成長を遂げる」のように使います。"
+      },
+      {
+        id: 8,
+        section: "第1段落",
+        type: "kanji",
+        prompt: "きぼ",
+        context: "健康食品全体の市場きぼは",
+        choices: ["規模", "機模", "基模", "規摸"],
+        answer: 0,
+        explanation: "「市場規模（しじょうきぼ）」の「規模」は、物事の広がりや大きさを表します。"
+      },
+      {
+        id: 9,
+        section: "第1段落",
+        type: "kanji",
+        prompt: "ぞう",
+        context: "５年間で４２％ぞうの",
+        choices: ["増", "蔵", "造", "像"],
+        answer: 0,
+        explanation: "数量や割合が増えることを表す接尾語は「増（ぞう）」です。"
+      },
+      {
+        id: 10,
+        section: "第1段落",
+        type: "kanji",
+        prompt: "きゅうせいちょう",
+        context: "４２％増のきゅうせいちょうである。",
+        choices: ["急成長", "急成張", "級成長", "究成長"],
+        answer: 0,
+        explanation: "「急成長（きゅうせいちょう）」は、急速に成長することを指します。"
+      },
+      {
+        id: 11,
+        section: "第2段落",
+        type: "kanji",
+        prompt: "こじん",
+        context: "◎こじんのニーズに応えた",
+        choices: ["個人", "古人", "故人", "小人"],
+        answer: 0,
+        explanation: "「個人（こじん）」は一人ひとりの人を指します（「故人」は亡くなった人のこと）。"
+      },
+      {
+        id: 12,
+        section: "第2段落",
+        type: "reading",
+        prompt: "応えた",
+        context: "個人のニーズに応えたサプリメント",
+        choices: ["こたえた", "おうえた", "かなえた", "そなえた"],
+        answer: 0,
+        explanation: "期待や要望に添うという意味の「応える」は「こたえる」と読みます。"
+      },
+      {
+        id: 13,
+        section: "第2段落",
+        type: "kanji",
+        prompt: "はんばい",
+        context: "サプリメントをはんばい・・・",
+        choices: ["販売", "反売", "販買", "半売"],
+        answer: 0,
+        explanation: "商品を売ることは「販売（はんばい）」と書きます。"
+      },
+      {
+        id: 14,
+        section: "第2段落",
+        type: "kanji",
+        prompt: "こきゃく",
+        context: "Ｍクリニックはこきゃくの体調に合った",
+        choices: ["顧客", "固客", "個客", "古客"],
+        answer: 0,
+        explanation: "商品やサービスを利用する相手・お得意様は「顧客（こきゃく）」と書きます。"
+      },
+      {
+        id: 15,
+        section: "第2段落",
+        type: "kanji",
+        prompt: "つうしん",
+        context: "サプリメントをつうしんはんばいするサービスを始めた。",
+        choices: ["通信", "通新", "通心", "痛信"],
+        answer: 0,
+        explanation: "「通信販売（つうしんはんばい）」の「通信」です。"
+      },
+      {
+        id: 16,
+        section: "第3段落",
+        type: "kanji",
+        prompt: "にんち",
+        context: "◎にんち度の低いサプリメント専門店は",
+        choices: ["認知", "認地", "任知", "人知"],
+        answer: 0,
+        explanation: "「認知度（にんちど）」は、世間や消費者にどれだけ知られているかの度合いです。"
+      },
+      {
+        id: 17,
+        section: "第3段落",
+        type: "kanji",
+        prompt: "こきゃくかくほ",
+        context: "こきゃくかくほのために",
+        choices: ["顧客確保", "顧客格保", "固客確保", "顧客覚保"],
+        answer: 0,
+        explanation: "「顧客確保（こきゃくかくほ）」は、顧客をしっかりとつかみ維持することを指します。"
+      },
+      {
+        id: 18,
+        section: "第3段落",
+        type: "reading",
+        prompt: "好立地",
+        context: "好立地が必要で",
+        choices: ["こうりっち", "こうりつち", "よきりっち", "すきりっち"],
+        answer: 0,
+        explanation: "「好立地（こうりっち）」は、交通の便や人通りなど場所の条件が良いことを指します。"
+      },
+      {
+        id: 19,
+        section: "第3段落",
+        type: "kanji",
+        prompt: "かいたく",
+        context: "自社だけでは物件かいたくが困難と判断した。",
+        choices: ["開拓", "開卓", "改拓", "快拓"],
+        answer: 0,
+        explanation: "新しい物件や市場などを切り開いて見つけ出すことは「開拓（かいたく）」と書きます。"
       }
     ];
 
     const q1State = {
-      userAnswers: {},
-      graded: false
+      quizItems: [],
+      userAnswers: {}, // { [id]: chosenIndex }
+      graded: false,
+      filterMode: "all", // 'all' | 'wrong'
+      passageCollapsed: false
     };
-    const q1Map = Object.fromEntries(Q1_QUESTIONS.map(q => [q.id, q]));
 
-    function q1Normalize(str, type) {
-      if (!str) return "";
-      let s = str.trim().replace(/[\s　]+/g, "");
-      if (type === "reading") {
-        s = s.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
-      }
-      return s;
+    function q1ShuffleChoices(items) {
+      return items.map(q => {
+        const indexed = q.choices.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+        for (let i = indexed.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+        }
+        return {
+          ...q,
+          shuffledChoices: indexed.map(x => x.text),
+          correctIdx: indexed.findIndex(x => x.isCorrect)
+        };
+      });
     }
 
     function q1IsCorrect(qId) {
-      const q = q1Map[qId];
-      const userVal = q1Normalize(q1State.userAnswers[qId] || "", q.type);
-      if (!userVal) return false;
-      return q.answers.some(ans => q1Normalize(ans, q.type) === userVal);
+      const q = q1State.quizItems.find(item => item.id === qId);
+      if (!q) return false;
+      const chosen = q1State.userAnswers[qId];
+      return chosen !== undefined && chosen === q.correctIdx;
+    }
+
+    function q1GetUserAnswerText(qId) {
+      const q = q1State.quizItems.find(item => item.id === qId);
+      if (!q) return "";
+      const chosen = q1State.userAnswers[qId];
+      return chosen !== undefined ? q.shuffledChoices[chosen] : "";
+    }
+
+    function q1GetCorrectAnswerText(qId) {
+      const q = q1State.quizItems.find(item => item.id === qId);
+      if (!q) return "";
+      return q.shuffledChoices[q.correctIdx];
     }
 
     function q1CountAnswered() {
-      return Q1_QUESTIONS.filter(q => (q1State.userAnswers[q.id] || "").trim().length > 0).length;
+      return Object.keys(q1State.userAnswers).length;
+    }
+
+    function q1PillHtml(id) {
+      const q = q1State.quizItems.find(item => item.id === id);
+      const chosen = q1State.userAnswers[id];
+      const hasChosen = chosen !== undefined;
+      let cls = "blank-pill";
+      let label = `(${id}) ${q.prompt}`;
+
+      if (hasChosen) {
+        const chosenText = q.shuffledChoices[chosen];
+        if (q1State.graded) {
+          cls += chosen === q.correctIdx ? " correct" : " incorrect";
+        } else {
+          cls += " answered";
+        }
+        label = `(${id}) ${chosenText}`;
+      }
+      return `<button type="button" data-q1-jump="${id}" class="${cls}" title="問${id}へ移動">${label}</button>`;
     }
 
     function q1RenderPassage() {
-      const container = document.getElementById("q1PassageContainer");
-      container.innerHTML = "";
+      const el = document.getElementById("q1PassageBody");
+      if (!el) return;
+      el.innerHTML = `
+        <p class="font-semibold text-slate-900">&lt;${q1PillHtml(1)}&gt;</p>
+        <p>
+          ◎栄養${q1PillHtml(2)}食品の市場は${q1PillHtml(3)}・・・本格的な${q1PillHtml(4)}が${q1PillHtml(5)}し、
+          消費者の健康${q1PillHtml(6)}が高まるにつれて、健康食品市場は順調な成長を${q1PillHtml(7)}いる。
+          健康食品全体の市場${q1PillHtml(8)}は、２０００〜２００５年までの５年間で４２％${q1PillHtml(9)}の${q1PillHtml(10)}である。
+        </p>
+        <p>
+          ◎${q1PillHtml(11)}のニーズに${q1PillHtml(12)}サプリメントを${q1PillHtml(13)}・・・
+          Ｍクリニックは${q1PillHtml(14)}の体調に合ったサプリメントを${q1PillHtml(15)}はんばいするサービスを始めた。
+        </p>
+        <p>
+          ◎${q1PillHtml(16)}度の低いサプリメント専門店は、${q1PillHtml(17)}のために、${q1PillHtml(18)}が必要で、
+          自社だけでは物件${q1PillHtml(19)}が困難と判断した。
+        </p>
+      `;
 
-      Q1_PASSAGE_PARAGRAPHS.forEach(para => {
-        const p = document.createElement("p");
-        p.className = para.type === "heading"
-          ? "bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-900 font-semibold"
-          : "text-slate-800";
-
-        para.segments.forEach(seg => {
-          if (seg.text !== undefined) {
-            p.appendChild(document.createTextNode(seg.text));
-          } else if (seg.qId !== undefined) {
-            const q = q1Map[seg.qId];
-            const wrapper = document.createElement("span");
-            wrapper.className = "inline-flex items-baseline flex-wrap gap-1 mx-0.5";
-
-            const wordSpan = document.createElement("span");
-            wordSpan.className = "target-word";
-            wordSpan.textContent = q.prompt;
-            wrapper.appendChild(wordSpan);
-
-            const parenOpen = document.createElement("span");
-            parenOpen.className = "text-slate-500 text-sm";
-            parenOpen.textContent = "（";
-            wrapper.appendChild(parenOpen);
-
-            const numBadge = document.createElement("span");
-            numBadge.className = "text-[11px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded select-none";
-            numBadge.textContent = q.id;
-            wrapper.appendChild(numBadge);
-
-            const input = document.createElement("input");
-            input.type = "text";
-            input.dataset.qid = q.id;
-            input.value = q1State.userAnswers[q.id] || "";
-            input.placeholder = q.type === "kanji" ? "漢字" : "よみ";
-            input.autocomplete = "off";
-
-            let inputStyle = "inline-answer-input px-2 py-0.5 text-sm sm:text-base rounded-lg border leading-normal ";
-            if (q1State.graded) {
-              inputStyle += q1IsCorrect(q.id)
-                ? "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold"
-                : "border-rose-400 bg-rose-50 text-rose-900";
-            } else {
-              inputStyle += "border-slate-300 bg-white text-slate-900 focus:border-indigo-500";
-            }
-            input.className = inputStyle;
-
-            input.addEventListener("input", (e) => {
-              q1State.userAnswers[q.id] = e.target.value;
-              updateAllProgress();
-            });
-
-            input.addEventListener("keydown", (e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                const next = container.querySelector(`input[data-qid="${q.id + 1}"]`);
-                if (next) next.focus();
-              }
-            });
-
-            wrapper.appendChild(input);
-
-            const parenClose = document.createElement("span");
-            parenClose.className = "text-slate-500 text-sm";
-            parenClose.textContent = "）";
-            wrapper.appendChild(parenClose);
-
-            if (q1State.graded) {
-              const correct = q1IsCorrect(q.id);
-              const badge = document.createElement("span");
-              badge.className = correct
-                ? "text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md"
-                : "text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md";
-              badge.textContent = correct ? "✓ 正解" : `✗ 正解: ${q.answers[0]}`;
-              wrapper.appendChild(badge);
-            }
-
-            p.appendChild(wrapper);
+      el.querySelectorAll("[data-q1-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = Number(btn.getAttribute("data-q1-jump"));
+          if (q1State.filterMode === "wrong") {
+            q1State.filterMode = "all";
+            q1RenderQuestions();
+            q1UpdateFilterButtons();
+          }
+          const card = document.getElementById(`q1-card-${targetId}`);
+          if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            card.classList.add("highlight-flash");
+            setTimeout(() => card.classList.remove("highlight-flash"), 900);
           }
         });
-        container.appendChild(p);
+      });
+    }
+
+    function q1UpdateFilterButtons() {
+      const allBtn = document.getElementById("q1FilterAllBtn");
+      const wrongBtn = document.getElementById("q1FilterWrongBtn");
+      if (!allBtn || !wrongBtn) return;
+      if (q1State.filterMode === "all") {
+        allBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition";
+        wrongBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition";
+      } else {
+        allBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition";
+        wrongBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white transition";
+      }
+    }
+
+    function q1RenderQuestions() {
+      const container = document.getElementById("q1QuestionsContainer");
+      if (!container) return;
+      const itemsToShow = q1State.filterMode === "wrong" && q1State.graded
+        ? q1State.quizItems.filter(q => q1State.userAnswers[q.id] !== q.correctIdx)
+        : q1State.quizItems;
+
+      if (itemsToShow.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-600 text-sm sm:text-base">
+            不正解の問題はありません。全問正解です！
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = itemsToShow.map(q => {
+        const chosen = q1State.userAnswers[q.id];
+        const hasChosen = chosen !== undefined;
+        const showFeedback = q1State.graded;
+        const isCorrect = hasChosen && chosen === q.correctIdx;
+
+        const typeBadge = q.type === "kanji"
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">ひらがな → 漢字</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">漢字 → 読みがな</span>';
+
+        let statusBadge = "";
+        if (showFeedback) {
+          statusBadge = isCorrect
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">正解</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">不正解</span>';
+        }
+
+        const labels = ["A", "B", "C", "D"];
+        const choicesHtml = q.shuffledChoices.map((choiceText, idx) => {
+          const isSelected = chosen === idx;
+          const isRightChoice = idx === q.correctIdx;
+          let btnCls = "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/50 text-slate-800";
+          let markerCls = "border-slate-300 text-slate-500";
+
+          if (showFeedback) {
+            if (isRightChoice) {
+              btnCls = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+              markerCls = "border-emerald-600 bg-emerald-600 text-white";
+            } else if (isSelected && !isRightChoice) {
+              btnCls = "border-rose-400 bg-rose-50 text-rose-900";
+              markerCls = "border-rose-500 bg-rose-500 text-white";
+            } else {
+              btnCls = "border-slate-200 bg-slate-50/70 text-slate-500";
+            }
+          } else if (isSelected) {
+            btnCls = "border-indigo-600 bg-indigo-50 text-indigo-950 font-semibold ring-1 ring-indigo-600";
+            markerCls = "border-indigo-600 bg-indigo-600 text-white";
+          }
+
+          return `
+            <button
+              type="button"
+              data-q1-qid="${q.id}"
+              data-q1-cidx="${idx}"
+              class="choice-btn w-full text-left px-3.5 py-3 rounded-xl border ${btnCls} flex items-center gap-3"
+            >
+              <span class="w-6 h-6 rounded-full border text-xs font-bold flex items-center justify-center shrink-0 ${markerCls}">
+                ${labels[idx]}
+              </span>
+              <span class="text-sm sm:text-base">${choiceText}</span>
+            </button>
+          `;
+        }).join("");
+
+        const feedbackHtml = showFeedback ? `
+          <div class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm ${isCorrect ? "bg-emerald-50 border border-emerald-200 text-emerald-900" : "bg-rose-50 border border-rose-200 text-rose-900"}">
+            <p class="font-bold mb-0.5">正解：${q.shuffledChoices[q.correctIdx]}</p>
+            <p class="opacity-90 leading-relaxed">${q.explanation}</p>
+          </div>
+        ` : "";
+
+        return `
+          <article id="q1-card-${q.id}" class="question-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm transition-shadow">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-bold">問 ${q.id}</span>
+                <span class="text-xs text-slate-500 font-medium">${q.section}</span>
+                ${typeBadge}
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="mb-4">
+              <p class="text-xs text-slate-500 mb-1">文脈：${q.context}</p>
+              <p class="text-base sm:text-lg font-bold text-slate-900">
+                「<span class="underline decoration-indigo-500 decoration-2 underline-offset-4 px-0.5">${q.prompt}</span>」の正しい${q.type === "kanji" ? "漢字" : "読みがな"}はどれですか？
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${choicesHtml}
+            </div>
+
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".choice-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (q1State.graded) return;
+          const qid = Number(btn.getAttribute("data-q1-qid"));
+          const cidx = Number(btn.getAttribute("data-q1-cidx"));
+          q1State.userAnswers[qid] = cidx;
+          updateAllProgress();
+          q1RenderPassage();
+          q1RenderQuestions();
+        });
       });
     }
 
     function gradeQ1(silent = false) {
       q1State.graded = true;
+      const score = q1State.quizItems.filter(q => q1State.userAnswers[q.id] === q.correctIdx).length;
+      const wrongCount = q1State.quizItems.length - score;
+      const wrongEl = document.getElementById("q1WrongCount");
+      if (wrongEl) wrongEl.textContent = wrongCount;
+      const filterControls = document.getElementById("q1FilterControls");
+      if (filterControls) filterControls.classList.remove("hidden");
+      q1UpdateFilterButtons();
       q1RenderPassage();
-      const score = Q1_QUESTIONS.filter(q => q1IsCorrect(q.id)).length;
+      q1RenderQuestions();
       if (!silent) {
-        showToast(`第1問の採点完了: ${score} / ${Q1_QUESTIONS.length} 問正解`);
+        showToast(`第1問の採点完了: ${score} / ${q1State.quizItems.length} 問正解`);
       }
       return score;
     }
@@ -1556,7 +1861,8 @@
       }
 
       showCompletionPage();
-      showToast(`総合採点が完了しました！（${totalScore} / ${maxScore}点）`);
+      downloadAllHtml(true);
+      showToast(`総合採点が完了し、結果をHTMLファイルに保存しました（${totalScore} / ${maxScore}点）`);
     }
 
     function showCompletionPage() {
@@ -1580,9 +1886,19 @@
       document.getElementById("unifiedResultBanner").classList.add("hidden");
 
       // Q1 Reset
+      q1State.quizItems = q1ShuffleChoices(Q1_QUESTIONS);
       q1State.userAnswers = {};
       q1State.graded = false;
+      q1State.filterMode = "all";
+      q1State.passageCollapsed = false;
+      const q1PassageBody = document.getElementById("q1PassageBody");
+      const q1TogglePassageBtn = document.getElementById("q1TogglePassageBtn");
+      const q1FilterControls = document.getElementById("q1FilterControls");
+      if (q1PassageBody) q1PassageBody.classList.remove("hidden");
+      if (q1TogglePassageBtn) q1TogglePassageBtn.textContent = "折りたたむ";
+      if (q1FilterControls) q1FilterControls.classList.add("hidden");
       q1RenderPassage();
+      q1RenderQuestions();
 
       // Q2 Reset
       q2State.shuffledChoices = [...Q2_INITIAL_CHOICES].sort(() => Math.random() - 0.5);
@@ -1634,10 +1950,11 @@
         `--- 第1問 漢字・読みがな ---`
       ];
 
-      Q1_QUESTIONS.forEach(q => {
+      q1State.quizItems.forEach(q => {
         const ok = q1IsCorrect(q.id);
-        const u = (q1State.userAnswers[q.id] || "").trim() || "未回答";
-        lines.push(`${q.id}. ${q.prompt} -> ${u} [${ok ? "正解" : "不正解 / 正答: " + q.answers[0]}]`);
+        const u = q1GetUserAnswerText(q.id) || "未回答";
+        const ans = q1GetCorrectAnswerText(q.id);
+        lines.push(`${q.id}. ${q.prompt} -> ${u} [${ok ? "正解" : "不正解 / 正答: " + ans}]`);
       });
 
       lines.push(``, `--- 第2問 経営理念穴埋め ---`);
@@ -1696,9 +2013,10 @@
         ["大問", "設問番号", "問題・項目", "回答", "正誤・順位"]
       ];
 
-      Q1_QUESTIONS.forEach(q => {
-        const u = (q1State.userAnswers[q.id] || "").trim();
-        const ok = q1IsCorrect(q.id) ? "正解" : `不正解(正答:${q.answers[0]})`;
+      q1State.quizItems.forEach(q => {
+        const u = q1GetUserAnswerText(q.id);
+        const ans = q1GetCorrectAnswerText(q.id);
+        const ok = q1IsCorrect(q.id) ? "正解" : `不正解(正答:${ans})`;
         rows.push(["第1問_漢字読み", `1-${q.id}`, q.prompt, u, ok]);
       });
 
@@ -1736,10 +2054,568 @@
       showToast("総合結果CSVをダウンロードしました");
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatEntriesHtml(entries) {
+      const filled = entries.filter(e => e.account !== "" || e.amount > 0);
+      if (filled.length === 0) return '<span class="muted">未回答</span>';
+      return filled
+        .map(e => `${escapeHtml(e.account || "（未入力）")} ${Number(e.amount || 0).toLocaleString("ja-JP")}円`)
+        .join("<br>");
+    }
+
+    function buildResultHtml() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestampLabel = `${now.getFullYear()}年${pad(now.getMonth() + 1)}月${pad(now.getDate())}日 ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const candidateName = (document.getElementById("candidateName")?.value || "").trim() || "未記入";
+
+      // Q1 results
+      let s1 = 0;
+      const q1Rows = q1State.quizItems.map(q => {
+        const ok = q1IsCorrect(q.id);
+        if (ok) s1++;
+        const u = q1GetUserAnswerText(q.id) || "未回答";
+        const ans = q1GetCorrectAnswerText(q.id);
+        const typeLabel = q.type === "kanji" ? "漢字" : "読みがな";
+        return `
+          <tr class="${ok ? "row-ok" : "row-ng"}">
+            <td class="num">${q.id}</td>
+            <td>${escapeHtml(q.section)} / ${typeLabel}</td>
+            <td>${escapeHtml(q.prompt)}</td>
+            <td>${escapeHtml(u)}</td>
+            <td>${escapeHtml(ans)}</td>
+            <td class="center"><span class="badge ${ok ? "badge-ok" : "badge-ng"}">${ok ? "正解" : "不正解"}</span></td>
+            <td class="small">${escapeHtml(q.explanation)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Q2 results
+      let s2 = 0;
+      const q2Rows = Q2_BLANKS.map(b => {
+        const u = q2State.userAnswers[b.id] || "未回答";
+        const ok = u === b.answer;
+        if (ok) s2++;
+        return `
+          <tr class="${ok ? "row-ok" : "row-ng"}">
+            <td class="num">(${b.id + 1})</td>
+            <td>${escapeHtml(u)}</td>
+            <td>${escapeHtml(b.answer)}</td>
+            <td class="center"><span class="badge ${ok ? "badge-ok" : "badge-ng"}">${ok ? "正解" : "不正解"}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      const q2PassageHtml = Q2_SENTENCE_PARTS.map(part => {
+        if (part.type === "text") return escapeHtml(part.content);
+        const u = q2State.userAnswers[part.id] || "未回答";
+        const ok = u === part.answer;
+        return `<span class="inline-blank ${ok ? "ok" : "ng"}">(${part.id + 1}) ${escapeHtml(u)}</span>`;
+      }).join("");
+
+      // Q3 Part 1 results
+      let s3 = 0;
+      const q3Part1Labels = ["貸借対照表・借方", "貸借対照表・貸方（上段）", "損益計算書・借方（上段）", "損益計算書・貸方", "損益計算書・借方（下段）"];
+      const q3Part1Circled = ["①", "②", "③", "④", "⑤"];
+      const q3Part1Rows = Object.keys(Q3_PART1_ANSWERS).map((id, idx) => {
+        const u = (document.getElementById(id)?.value || "").trim() || "未回答";
+        const ans = Q3_PART1_ANSWERS[id];
+        const ok = u === ans;
+        if (ok) s3++;
+        return `
+          <tr class="${ok ? "row-ok" : "row-ng"}">
+            <td class="num">${q3Part1Circled[idx]}</td>
+            <td>${q3Part1Labels[idx]}</td>
+            <td>${escapeHtml(u)}</td>
+            <td>${escapeHtml(ans)}</td>
+            <td class="center"><span class="badge ${ok ? "badge-ok" : "badge-ng"}">${ok ? "正解" : "不正解"}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      // Q3 Part 2 results
+      const q3Part2Rows = Q3_JOURNAL_QUESTIONS.map(q => {
+        const debitContainer = document.getElementById(`q3-debit-rows-${q.id}`);
+        const creditContainer = document.getElementById(`q3-credit-rows-${q.id}`);
+        const userDebit = debitContainer ? Array.from(debitContainer.querySelectorAll(".entry-row")).map(row => ({
+          account: row.querySelector(".account-input").value.trim(),
+          amount: parseInt(row.querySelector(".amount-input").value, 10) || 0
+        })) : [];
+        const userCredit = creditContainer ? Array.from(creditContainer.querySelectorAll(".entry-row")).map(row => ({
+          account: row.querySelector(".account-input").value.trim(),
+          amount: parseInt(row.querySelector(".amount-input").value, 10) || 0
+        })) : [];
+        const isDebitOk = q3CheckSideMatch(userDebit, q.debit);
+        const isCreditOk = q3CheckSideMatch(userCredit, q.credit);
+        const ok = isDebitOk && isCreditOk;
+        if (ok) s3++;
+        return `
+          <div class="journal-card ${ok ? "row-ok" : "row-ng"}">
+            <div class="journal-head">
+              <div><strong>仕訳 ${q.id}.</strong> ${escapeHtml(q.text)}</div>
+              <span class="badge ${ok ? "badge-ok" : "badge-ng"}">${ok ? "正解" : "不正解"}</span>
+            </div>
+            <table class="sub-table">
+              <thead>
+                <tr>
+                  <th style="width:50%;">あなたの回答（借方）</th>
+                  <th style="width:50%;">あなたの回答（貸方）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${formatEntriesHtml(userDebit)}</td>
+                  <td>${formatEntriesHtml(userCredit)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="answer-note"><strong>正解例：</strong>${escapeHtml(q.sampleAnswer)}</div>
+            <div class="small exp-note">${escapeHtml(q.explanation)}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Q4 results
+      const q4Rows = Q4_QUESTIONS.map(q => {
+        const r = q4State.answers[q.id];
+        return `
+          <tr>
+            <td class="num">Q4-${q.number}</td>
+            <td>${escapeHtml(q.title)}</td>
+            <td>${escapeHtml(r[0] || "未選択")}</td>
+            <td>${escapeHtml(r[1] || "未選択")}</td>
+            <td>${escapeHtml(r[2] || "未選択")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const totalScore = s1 + s2 + s3;
+      const maxScore = 36;
+      const pct = Math.round((totalScore / maxScore) * 100);
+
+      return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>入社試験 総合採点結果｜${escapeHtml(candidateName)}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4338ca;
+      background: #eef2ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #eef2ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 15px;
+      color: #334155;
+    }
+    .meta {
+      font-size: 14px;
+      color: #475569;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .score-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .score-box.total {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .score-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .score-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+    .score-box.total .score-val {
+      color: #4338ca;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .num, .center {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .small {
+      font-size: 12px;
+      color: #475569;
+    }
+    .muted {
+      color: #94a3b8;
+    }
+    .row-ok {
+      background: #f0fdf4;
+    }
+    .row-ng {
+      background: #fef2f2;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .badge-ng {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .passage {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 15px;
+      line-height: 2;
+    }
+    .inline-blank {
+      display: inline-block;
+      padding: 1px 8px;
+      margin: 0 2px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .inline-blank.ok {
+      background: #dcfce7;
+      color: #166534;
+      border-bottom: 2px solid #16a34a;
+    }
+    .inline-blank.ng {
+      background: #fee2e2;
+      color: #991b1b;
+      border-bottom: 2px solid #dc2626;
+    }
+    .journal-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+    .journal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .sub-table {
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+    .answer-note {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+    }
+    .exp-note {
+      margin: 0;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+    @media (max-width: 640px) {
+      .score-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .card {
+        padding: 16px;
+      }
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none;
+        border-color: #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <div class="header-top">
+        <div>
+          <span class="tag">入社試験 総合テスト 採点結果レポート</span>
+          <h1>総合適性・基礎学力・適正検査試験 結果</h1>
+        </div>
+        <div class="meta">
+          <div><strong>氏名：</strong>${escapeHtml(candidateName)}</div>
+          <div><strong>採点日時：</strong>${escapeHtml(timestampLabel)}</div>
+        </div>
+      </div>
+      <div class="score-grid">
+        <div class="score-box total">
+          <div class="score-label">総合スコア</div>
+          <div class="score-val">${totalScore} / ${maxScore}</div>
+          <div class="small">正答率 ${pct}%</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">第1問 漢字・読み</div>
+          <div class="score-val">${s1} / 19</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">第2問 経営理念</div>
+          <div class="score-val">${s2} / 6</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">第3問 簿記</div>
+          <div class="score-val">${s3} / 11</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>第1問 漢字・読みがなテスト</span><span class="small">${s1} / 19問正解</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>問</th>
+              <th>区分</th>
+              <th>問題</th>
+              <th>あなたの回答</th>
+              <th>正答</th>
+              <th>判定</th>
+              <th>解説</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${q1Rows}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>第2問 経営理念・行動指針 穴埋めテスト</span><span class="small">${s2} / 6問正解</span></h2>
+      <div class="passage">${q2PassageHtml}</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>空欄</th>
+              <th>あなたの回答</th>
+              <th>正答</th>
+              <th>判定</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${q2Rows}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>第3問 簿記問題（財務諸表・基本仕訳）</span><span class="small">${s3} / 11問正解</span></h2>
+      <h3>第1部：財務諸表の穴埋め問題（全5問）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>番号</th>
+              <th>項目</th>
+              <th>あなたの回答</th>
+              <th>正答</th>
+              <th>判定</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${q3Part1Rows}
+          </tbody>
+        </table>
+      </div>
+      <h3>第2部：仕訳問題（全6問）</h3>
+      ${q3Part2Rows}
+    </section>
+
+    <section class="card">
+      <h2><span>第4問 好みに関する適正検査</span><span class="small">採点対象外</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>設問</th>
+              <th>内容</th>
+              <th>1位</th>
+              <th>2位</th>
+              <th>3位</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${q4Rows}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">入社試験 総合テスト 自動採点システムにより出力</div>
+  </div>
+</body>
+</html>`;
+    }
+
+    function downloadAllHtml(silent = false) {
+      const htmlContent = buildResultHtml();
+      const candidateName = (document.getElementById("candidateName")?.value || "").trim() || "未記入";
+      const safeName = candidateName.replace(/[\/:*?"<>|\s]+/g, "_");
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const filename = `exam_result_${safeName}_${ts}.html`;
+
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (!silent) {
+        showToast("総合結果HTMLファイルを保存しました");
+      }
+    }
+
     // =========================================================================
     // EVENT LISTENERS & INITIALIZATION
     // =========================================================================
     // Q1 Controls
+    document.getElementById("q1TogglePassageBtn").addEventListener("click", () => {
+      q1State.passageCollapsed = !q1State.passageCollapsed;
+      const body = document.getElementById("q1PassageBody");
+      const btn = document.getElementById("q1TogglePassageBtn");
+      if (q1State.passageCollapsed) {
+        body.classList.add("hidden");
+        btn.textContent = "表示する";
+      } else {
+        body.classList.remove("hidden");
+        btn.textContent = "折りたたむ";
+      }
+    });
+
+    document.getElementById("q1FilterAllBtn").addEventListener("click", () => {
+      q1State.filterMode = "all";
+      q1UpdateFilterButtons();
+      q1RenderQuestions();
+    });
+
+    document.getElementById("q1FilterWrongBtn").addEventListener("click", () => {
+      q1State.filterMode = "wrong";
+      q1UpdateFilterButtons();
+      q1RenderQuestions();
+    });
 
     // Q2 Controls
 
@@ -1758,6 +2634,8 @@
     // Global Submit & Export Controls
     document.getElementById("unifiedSubmitBtn").addEventListener("click", gradeAllSections);
     document.getElementById("copyAllResultBtn").addEventListener("click", copyAllResults);
+    document.getElementById("downloadAllHtmlBtn").addEventListener("click", () => downloadAllHtml(false));
+    document.getElementById("completionDownloadHtmlBtn").addEventListener("click", () => downloadAllHtml(false));
     document.getElementById("downloadAllCsvBtn").addEventListener("click", downloadAllCsv);
     document.getElementById("completionReviewBtn").addEventListener("click", showExamReviewPage);
     document.getElementById("backToCompletionBtn").addEventListener("click", showCompletionPage);
